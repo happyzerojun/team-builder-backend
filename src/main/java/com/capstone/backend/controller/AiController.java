@@ -10,6 +10,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Slf4j
 @RestController
 @RequiredArgsConstructor
@@ -21,22 +23,28 @@ public class AiController {
     private final AiService aiService;
 
     @PostMapping("/recommend")
-    @Operation(summary = "맞춤형 프로젝트 추천", description = "사용자의 프롬프트를 분석하여 적합한 프로젝트를 추천합니다.")
+    @Operation(summary = "맞춤형 프로젝트 추천",
+            description = "사용자의 프롬프트, 선택한 기술 스택 ID 리스트, 선호 기간을 분석하여 적합한 프로젝트를 추천합니다.")
     public ResponseEntity<AiRecommendResponse> recommendProject(
             @RequestBody AiRecommendRequest request) {
 
-        // 🔥 DTO에서 프론트엔드가 보낸 userId를 바로 꺼내서 사용합니다.
+        // 1. 유저 ID 추출 (로그인 세션 등이 없는 경우 안전장치로 기본값 2L 사용)
         Long userId = request.getUserId();
-
-        // 프론트엔드에서 실수로 안 보냈을 경우를 대비한 안전장치 (나중에 에러 처리로 바꿔도 됩니다)
         if (userId == null) {
             userId = 2L;
         }
 
+        // 2. 요청 DTO에서 데이터 추출 (🔥 duration 추가됨)
         String prompt = request.getUserPrompt();
-        log.info("사용자 ID: {} 의 요청: {}", userId, prompt);
+        List<Long> techStackIds = request.getTechStackIds();
+        String duration = request.getDuration();
 
-        AiRecommendResponse response = aiService.getRecommendation(userId, prompt);
+        // 3. 요청 정보 로그 기록 (🔥 duration 추가됨)
+        log.info("🔍 [AI 추천 요청] 사용자 ID: {}, 프롬프트: {}, 선택 스택: {}, 기간: {}",
+                userId, prompt, techStackIds, duration);
+
+        // 4. 서비스 계층으로 ID 리스트와 기간(duration)을 모두 포함하여 전달!
+        AiRecommendResponse response = aiService.getRecommendation(userId, prompt, techStackIds, duration);
 
         return ResponseEntity.ok(response);
     }

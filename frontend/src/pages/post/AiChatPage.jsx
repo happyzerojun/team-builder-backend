@@ -1,13 +1,31 @@
-﻿import React, { useState , useEffect} from "react";
+﻿import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import useAiRecommend from "../../hooks/useAiRecommend";
 import PostCard from "../../components/post/PostCard";
 import styles from "./AiChatPage.module.css";
 
-const TECH_MAP = {
-  "프론트엔드": ["React", "Vue", "Angular", "Next.js", "Svelte", "TypeScript", "JavaScript", "HTML/CSS", "Tailwind"],
-  "백엔드": ["Spring Boot", "Node.js", "Django", "FastAPI", "Flask", "Express", "NestJS", "Java", "Python", "Go", "Kotlin", "MySQL", "PostgreSQL", "MongoDB", "Redis", "Oracle", "SQLite"],
-  "인프라/기타": ["Firebase", "AWS", "Docker", "Kubernetes", "CI/CD", "GCP", "Azure", "Nginx", "Linux", "Git", "Figma", "Unity", "Flutter", "React Native", "Swift", "Kotlin(Android)", "Kotlin(iOS)"]
+const TECH_MAP_WITH_ID = {
+  "프론트엔드": [
+    { id: 1, name: "React" }, { id: 2, name: "Vue" }, { id: 3, name: "Angular" },
+    { id: 4, name: "Next.js" }, { id: 5, name: "Svelte" }, { id: 6, name: "TypeScript" },
+    { id: 7, name: "JavaScript" }, { id: 8, name: "HTML/CSS" }, { id: 9, name: "Tailwind" }
+  ],
+  "백엔드": [
+    { id: 10, name: "Spring Boot" }, { id: 11, name: "Node.js" }, { id: 12, name: "Django" },
+    { id: 13, name: "FastAPI" }, { id: 14, name: "Flask" }, { id: 15, name: "Express" },
+    { id: 16, name: "NestJS" }, { id: 17, name: "Java" }, { id: 18, name: "Python" },
+    { id: 19, name: "Go" }, { id: 20, name: "Kotlin" }, { id: 21, name: "MySQL" },
+    { id: 22, name: "PostgreSQL" }, { id: 23, name: "MongoDB" }, { id: 24, name: "Redis" },
+    { id: 25, name: "Oracle" }, { id: 26, name: "SQLite" }
+  ],
+  "인프라/기타": [
+    { id: 27, name: "Firebase" }, { id: 28, name: "AWS" }, { id: 29, name: "Docker" },
+    { id: 30, name: "Kubernetes" }, { id: 31, name: "CI/CD" }, { id: 32, name: "GCP" },
+    { id: 33, name: "Azure" }, { id: 34, name: "Nginx" }, { id: 35, name: "Linux" },
+    { id: 36, name: "Git" }, { id: 37, name: "Figma" }, { id: 38, name: "Unity" },
+    { id: 39, name: "Flutter" }, { id: 40, name: "React Native" }, { id: 41, name: "Swift" },
+    { id: 42, name: "Kotlin(Android)" }, { id: 43, name: "Kotlin(iOS)" }
+  ]
 };
 
 const DURATION_OPTIONS = [
@@ -18,51 +36,71 @@ const DURATION_OPTIONS = [
   { label: "6개월 이상", value: "6개월 이상" },
 ];
 
+// 🔥 로딩 중에 보여줄 텍스트 배열 (시간이 지날수록 바뀜)
+const LOADING_MESSAGES = [
+  "🔍 사용자님의 조건을 분석 중입니다...",
+  "🗂️ 데이터베이스에서 기술 스택을 필터링하고 있어요.",
+  "⏳ 선택하신 기간에 맞는 프로젝트를 찾는 중입니다...",
+  "🤖 AI가 프로젝트와 사용자님의 목표를 매칭 중입니다!",
+  "💡 거의 다 왔어요! 추천 이유를 작성하는 중입니다..."
+];
+
 export default function AiChatPage() {
   const navigate = useNavigate();
-  // 🔥 변경점: 1. 초기값을 sessionStorage에서 읽어오도록 세팅합니다.
-  const [selectedTechs, setSelectedTechs] = useState(() => JSON.parse(sessionStorage.getItem("aiTechs")) || []);
+
+  const [selectedTechIds, setSelectedTechIds] = useState(() => JSON.parse(sessionStorage.getItem("aiTechs")) || []);
   const [duration, setDuration] = useState(() => sessionStorage.getItem("aiDuration") || "");
   const [freeText, setFreeText] = useState(() => sessionStorage.getItem("aiFreeText") || "");
   const [activeTab, setActiveTab] = useState(() => sessionStorage.getItem("aiActiveTab") || "프론트엔드");
 
+  // 🔥 동적 로딩 텍스트를 위한 상태
+  const [loadingTextIndex, setLoadingTextIndex] = useState(0);
+
   const { result, isLoading, error, getRecommendation } = useAiRecommend();
 
-  // 🔥 변경점: 2. 사용자가 값을 바꿀 때마다 자동으로 sessionStorage에 저장합니다.
   useEffect(() => {
-    sessionStorage.setItem("aiTechs", JSON.stringify(selectedTechs));
+    sessionStorage.setItem("aiTechs", JSON.stringify(selectedTechIds));
     sessionStorage.setItem("aiDuration", duration);
     sessionStorage.setItem("aiFreeText", freeText);
     sessionStorage.setItem("aiActiveTab", activeTab);
-  }, [selectedTechs, duration, freeText, activeTab]);
+  }, [selectedTechIds, duration, freeText, activeTab]);
 
-  const toggleTech = (tech) => {
-    setSelectedTechs((prev) =>
-      prev.includes(tech) ? prev.filter((t) => t !== tech) : [...prev, tech]
+  // 🔥 로딩 중일 때 3.5초마다 텍스트를 변경하는 로직
+  useEffect(() => {
+    let interval;
+    if (isLoading) {
+      setLoadingTextIndex(0); // 처음 시작할 땐 첫 번째 메시지로 초기화
+      interval = setInterval(() => {
+        setLoadingTextIndex((prevIndex) => {
+          // 마지막 메시지에 도달하면 더 이상 넘어가지 않고 유지
+          if (prevIndex >= LOADING_MESSAGES.length - 1) return prevIndex;
+          return prevIndex + 1;
+        });
+      }, 3500); // 3.5초마다 메시지 전환 (총 16초 정도 걸리므로 4~5번 바뀜)
+    }
+    return () => clearInterval(interval);
+  }, [isLoading]);
+
+  const toggleTech = (techId) => {
+    setSelectedTechIds((prev) =>
+      prev.includes(techId) ? prev.filter((id) => id !== techId) : [...prev, techId]
     );
   };
 
   const handleSubmit = () => {
-    if (selectedTechs.length === 0 && !duration && !freeText.trim()) {
+    if (selectedTechIds.length === 0 && !duration && !freeText.trim()) {
       alert("기술스택, 기간 중 하나 이상 선택하거나 내용을 입력해주세요.");
       return;
     }
 
-    // AI가 문맥을 더 잘 파악하도록 문장 형태(자연어)로 조립합니다.
-    let serializedPrompt = "다음 조건과 상황에 맞는 프로젝트를 추천해줘. ";
+    const requestData = {
+      userId: 2,
+      userPrompt: freeText.trim() || "",
+      techStackIds: selectedTechIds,
+      duration: duration
+    };
 
-    if (selectedTechs.length > 0) {
-      serializedPrompt += `내가 사용할 기술 스택은 [${selectedTechs.join(", ")}] 이야. `;
-    }
-    if (duration) {
-      serializedPrompt += `프로젝트 기간은 [${duration}] 정도를 선호해. `;
-    }
-    if (freeText.trim()) {
-      serializedPrompt += `그리고 나의 특별한 목적이나 상황은 다음과 같아: "${freeText.trim()}"`;
-    }
-
-    // 백엔드로 정제된 프롬프트 전달
-    getRecommendation(serializedPrompt);
+    getRecommendation(requestData);
   };
 
   const recommendedPosts = result?.recommendations?.map((item) => ({
@@ -83,16 +121,20 @@ export default function AiChatPage() {
       <section className={styles.section}>
         <span className={styles.label}>관심 기술스택</span>
         <div className={styles.tabs}>
-          {Object.keys(TECH_MAP).map((cat) => (
+          {Object.keys(TECH_MAP_WITH_ID).map((cat) => (
             <button key={cat} className={`${styles.tab} ${activeTab === cat ? styles.tabOn : ""}`} onClick={() => setActiveTab(cat)}>
               {cat}
             </button>
           ))}
         </div>
         <div className={styles.chips}>
-          {TECH_MAP[activeTab].map((tech) => (
-            <button key={tech} className={`${styles.chip} ${selectedTechs.includes(tech) ? styles.chipOn : ""}`} onClick={() => toggleTech(tech)}>
-              {tech}
+          {TECH_MAP_WITH_ID[activeTab].map((tech) => (
+            <button
+              key={tech.id}
+              className={`${styles.chip} ${selectedTechIds.includes(tech.id) ? styles.chipOn : ""}`}
+              onClick={() => toggleTech(tech.id)}
+            >
+              {tech.name}
             </button>
           ))}
         </div>
@@ -121,19 +163,31 @@ export default function AiChatPage() {
       </section>
 
       <button className={styles.submitBtn} onClick={handleSubmit} disabled={isLoading}>
-        {isLoading ? "AI가 최적의 프로젝트를 탐색 중..." : "AI에게 추천받기"}
+        {isLoading ? "로딩 중..." : "AI에게 추천받기"}
       </button>
 
       <div className={styles.resultArea}>
-        {error && <p className={styles.errorText}>{error}</p>}
-        {result?.recommendations?.length === 0 && !isLoading && !error && (
+        {/* 🔥 로딩 중일 때 동적 메시지를 보여주는 UI 추가 */}
+        {isLoading && (
+          <div className={styles.loadingContainer}>
+            <div className={styles.spinner}></div>
+            <p className={styles.loadingText}>{LOADING_MESSAGES[loadingTextIndex]}</p>
+          </div>
+        )}
+
+        {!isLoading && error && <p className={styles.errorText}>{error}</p>}
+
+        {!isLoading && result?.recommendations?.length === 0 && !error && (
             <p className={styles.errorText}>현재 조건에 맞는 프로젝트가 없습니다. 조건을 조금 완화해 보세요!</p>
         )}
-        <div className={styles.cardGrid}>
-          {recommendedPosts.map((post) => (
-            <PostCard key={post.id} post={post} onClick={() => navigate(`/post/${post.id}`)}isAiResult={true} /* 🔥 이 카드는 AI 추천 결과라는 신호를 보냄 */ />
-          ))}
-        </div>
+
+        {!isLoading && (
+          <div className={styles.cardGrid}>
+            {recommendedPosts.map((post) => (
+              <PostCard key={post.id} post={post} onClick={() => navigate(`/post/${post.id}`)} isAiResult={true} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

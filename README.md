@@ -1,4 +1,5 @@
 <div align="center">
+  <img width="160" height="160" alt="Team Builder" src="images/logo.png" />
   <h1>Team Builder</h1>
   <p><strong>프로젝트 팀원을 모집하고, 기술 스택이 맞는 사람을 AI가 골라 주는 팀 빌딩 서비스입니다.</strong></p>
   <p>모집 글에 필요한 포지션과 기술 스택을 적으면, 지원자는 자기 스택으로 지원하고 팀장은 지원을 받아 팀을 꾸려요.<br/>

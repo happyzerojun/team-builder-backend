@@ -1,3 +1,5 @@
+<p align="center"><img width="160" height="160" alt="Team Builder" src="images/logo.png" /></p>
+
 # 🚀 Team Builder — AI 추천 기반 사이드 프로젝트 팀원 매칭 플랫폼
 
 > 모집글 작성 · 지원 · 팀원 관리 · 상호 평가까지 팀 빌딩의 전 과정을 다루고, **"Spring 쓰는 3개월짜리 프로젝트 찾아줘" 같은 자연어 요청을 Gemini AI로 분석해 프로젝트를 추천**하는 서비스
@@ -19,6 +21,20 @@
 | 협업 지표 | Pull Request **18건 전부 리뷰 후 직접 머지**, 브랜치 병합 충돌 해결 담당 |
 
 ---
+
+## 화면
+
+> 화면 속 모집 글과 계정은 시연용 더미 데이터예요. 서비스를 로컬 Docker로 띄우고 직접 찍었어요. 화면 위쪽 서비스 이름은 TeamMatching이에요.
+
+<table>
+  <tr>
+    <td align="center"><img src="images/screens/main.png" width="440" alt="메인"/><br/><sub>모집 글 목록, 검색, 기술 스택·기간 필터</sub></td>
+    <td align="center"><img src="images/screens/detail.png" width="440" alt="모집 글 상세"/><br/><sub>모집 글 상세: 소개, 기간, 모임 방식, 기술 스택</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="images/screens/ai.png" width="520" alt="AI 추천"/><br/><sub>React, 1~2개월, 쇼핑몰 포트폴리오를 입력해 받은 AI 추천 결과와 매칭 점수</sub></td>
+  </tr>
+</table>
 
 ## ✨ 주요 기능
 

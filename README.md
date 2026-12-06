@@ -28,6 +28,18 @@
 
 > 화면 속 모집 글과 계정은 시연용 더미 데이터예요. 서비스를 로컬 Docker로 띄우고 직접 찍었어요. 화면 위쪽 서비스 이름은 TeamMatching이에요.
 
+**▶ 내레이션 시연 영상 (79초, 목소리·배경음 포함)** 이메일 로그인 → 모집 글 작성 → 지원 → 승인 → 정원 마감 (AI 추천·구글 로그인 장면은 키가 필요해 제외)
+
+https://github.com/user-attachments/assets/f0a64d1e-d23d-4f8e-989f-8880004f91eb
+
+<sub>재생이 안 되면 [영상 파일](docs/demo/narrated.mp4)을 열어 주세요.</sub>
+
+<details><summary>GIF로 보기</summary>
+
+![시연 GIF](docs/demo/demo.gif)
+
+</details>
+
 <table>
   <tr>
     <td align="center"><img src="images/screens/main.png" width="440" alt="메인"/><br/><sub>모집 글 목록, 검색, 기술 스택·기간 필터</sub></td>

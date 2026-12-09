@@ -2,6 +2,8 @@
 
 # 🚀 Team Builder — AI 추천 기반 사이드 프로젝트 팀원 매칭 플랫폼
 
+[![CI](https://github.com/happyzerojun/team-builder-backend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/happyzerojun/team-builder-backend/actions/workflows/ci.yml)
+
 > 모집글 작성 · 지원 · 팀원 관리 · 상호 평가까지 팀 빌딩의 전 과정을 다루고, **"Spring 쓰는 3개월짜리 프로젝트 찾아줘" 같은 자연어 요청을 Gemini AI로 분석해 프로젝트를 추천**하는 서비스
 
 ![Java](https://img.shields.io/badge/Java_21-007396?logo=openjdk&logoColor=white)
@@ -25,6 +27,18 @@
 ## 화면
 
 > 화면 속 모집 글과 계정은 시연용 더미 데이터예요. 서비스를 로컬 Docker로 띄우고 직접 찍었어요. 화면 위쪽 서비스 이름은 TeamMatching이에요.
+
+**▶ 내레이션 시연 영상 (92초, 목소리·배경음 포함)** 이메일 로그인 → 모집 글 작성 → 지원 → 승인 → 정원 마감 → AI 추천(실제 Gemini 응답). 구글 로그인 장면은 제외
+
+https://github.com/user-attachments/assets/1bae6106-4e37-4958-8fdf-040fb230c40f
+
+<sub>재생이 안 되면 [영상 파일](docs/demo/narrated.mp4)을 열어 주세요.</sub>
+
+<details><summary>GIF로 보기</summary>
+
+![시연 GIF](docs/demo/demo.gif)
+
+</details>
 
 <table>
   <tr>
